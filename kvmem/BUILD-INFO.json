@@ -1,0 +1,118 @@
+﻿{
+    "offline_python_included":  true,
+    "source":  {
+                   "path":  "backends/polystrata",
+                   "upstream":  "https://github.com/simplexai-labs/PolyStrata.git",
+                   "base_commit":  "df2c3ff3002cd8af4c914c7fe4ee21379a5210d3",
+                   "license_file":  "backends/polystrata/LICENSE",
+                   "local_changes":  "Rebased onto PolyStrata v0.2.20-poly.10 (df2c3ff3) with KVMem native memory integration for Qwen35MoE, Qwen4-35B-A3B (qwen4exp), Gemma 4, and Inkling 2 Mini (FP16/FP8/Q8_0 KV, QSA indexer pool \u0026 PLE state checkpointing, unified symmetric auto keep bands, Tier-2 attend_batch logical page_starts prefill, Terminal frontend with multimodal GeneratedHistory and live prefill progress, monitor and chat contracts, and multi-session batching).",
+                   "patched_tree":  "bff28457511ea759b632bda2af8d4a8abc51de71",
+                   "patches":  [
+                                   {
+                                       "id":  "kvmem",
+                                       "path":  "backends/patches/polystrata-v0220-poly10-kvmem-engine.patch",
+                                       "sha256":  "e016308eabed4507ca48f28408cfc6fa6fa62284b0738bf49514dd5176c9ab6f",
+                                       "requires":  [
+
+                                                    ],
+                                       "after_tree":  "7aeddf5db5ab7156b745cec352cf683d90f9b5f4",
+                                       "source":  "KVMem engine integration rebased onto PolyStrata v0.2.20-poly.10 (df2c3ff3), preserving Qwen35MoE, Gemma 4, Inkling 2 Mini (FP16/FP8/Q8_0, Tier-2 attend_batch, dSpark graph replay), elastic experts, in-place D2D compaction, and live prefill progress."
+                                   },
+                                   {
+                                       "id":  "kvmem-frontend",
+                                       "path":  "backends/patches/polystrata-v0220-poly10-kvmem-frontend.patch",
+                                       "sha256":  "68a49b32a5ae3ab35898e6d44f184beb49cca8aeb5f10db149a46ea30029f101",
+                                       "requires":  [
+                                                        "kvmem"
+                                                    ],
+                                       "after_tree":  "84a8a852761e0cfbe2c97ed06dbccc35deaa2c99",
+                                       "source":  "KVMem Terminal frontend, monitor, live prefill progress, unified auto keep /props, multimodal GeneratedHistory, binary token IPC compatibility, and Windows non-elevated CreatePipe fix."
+                                   },
+                                   {
+                                       "id":  "polystrata-qwen4-kvmem",
+                                       "path":  "backends/patches/polystrata-qwen4-kvmem.patch",
+                                       "sha256":  "f203e92b3fd2ec5f6ca79082e1a23185996d9534b7c0ad136fe02b13a4f3926a",
+                                       "requires":  [
+                                                        "kvmem-frontend"
+                                                    ],
+                                       "after_tree":  "f554d16cc626436f1e87af00aa8cf18b85c74ca8",
+                                       "source":  "Native KVMem support for Qwen4-35B-A3B (qwen4exp): F16/Q8_0 KV, QSA indexer idx_pool/idx_raw_ring compaction and restore, GDN+PLE state checkpointing, embedded MTP (blk.40), multi-session attn_rows, launch capabilities, and mutual-exclusion guards with --basinkv / --dflash2."
+                                   },
+                                   {
+                                       "id":  "polystrata-kvmem-thinking-pressure",
+                                       "path":  "backends/patches/polystrata-kvmem-thinking-pressure.patch",
+                                       "sha256":  "a0dd93f87d39e6366badd503268ff3b17265243d8818b83c4501ec26a3d6c4d9",
+                                       "requires":  [
+                                                        "polystrata-qwen4-kvmem"
+                                                    ],
+                                       "after_tree":  "7fe37705386c235b58ec28c61cab502f81cea285",
+                                       "source":  "Index \u003c...\u003e special tokens across full GGUF vocabularies in gguf_reader.hpp, enable KVMem attention sampling inside \u003cthink\u003e (--[no-]kvmem-sample-thinking, default on), protect active user query and trailing gen/tail blocks during decode pressure eviction, align ChatML default EOS with \u003c|endoftext|\u003e for zero-re-prefill #1053 reasoning_close_retry, and detect --kvmem-mtp/INFO mtp=1 in Service.has_mtp without forcing greedy sampling on PolyStrata KVMem."
+                                   },
+                                   {
+                                       "id":  "polystrata-vision-overlay",
+                                       "path":  "backends/patches/polystrata-vision-overlay.patch",
+                                       "sha256":  "06c1b049526424726ea7d30e6ec161c48de5eeb0553b0f923497880ec26beecc",
+                                       "requires":  [
+                                                        "polystrata-kvmem-thinking-pressure"
+                                                    ],
+                                       "after_tree":  "bff28457511ea759b632bda2af8d4a8abc51de71",
+                                       "source":  "Unlock GPU elastic (on-demand) vision on CUDA strata-poly (restricting the stale non-elastic guard to HIP), guard PolyStrata tight-VRAM headroom with 16 MiB floor-rounding tolerance and clean CPU fallback + expert restore, add a 200 ms WDDM settle delay before expert refill on idle unload, report vision_residency/vision_elastic in /props, and add PolyElasticVision unit tests."
+                                   }
+                               ]
+               },
+    "architecture":  "qwen35moe",
+    "vision_workers":  [
+                           "strata-vision.exe"
+                       ],
+    "backend":  "polystrata",
+    "gpu_backend":  "cuda",
+    "capability_scope":  {
+                             "kv":  [
+                                        "f16",
+                                        "q8_0",
+                                        "int8",
+                                        "int8k",
+                                        "fp8"
+                                    ],
+                             "gpu_count":  1,
+                             "solo_mtp_drafts":  [
+                                                     0,
+                                                     1,
+                                                     2,
+                                                     3
+                                                 ],
+                             "inkling2":  {
+                                              "kv":  [
+                                                         "f16",
+                                                         "fp8",
+                                                         "q8_0"
+                                                     ],
+                                              "speculative_decoding":  true,
+                                              "vision":  true,
+                                              "max_concurrency":  8,
+                                              "batch_mtp":  true,
+                                              "platform":  "windows-cuda",
+                                              "max_retained_sessions":  16
+                                          },
+                             "max_concurrency":  8,
+                             "batch_mtp":  false
+                         },
+    "cuda_archs":  [
+                       "70-real",
+                       "75-real",
+                       "80-real",
+                       "86-real",
+                       "89-real",
+                       "89-virtual"
+                   ],
+    "models_included":  false,
+    "target":  "nvidia-rtx20-30-40-v100",
+    "architectures":  [
+                          "qwen35moe",
+                          "gemma4",
+                          "inkling2_loop",
+                          "inkling2",
+                          "qwen4exp"
+                      ],
+    "validation":  "provenance/validation.json records configurations actually qualified; packaging alone is not runtime qualification"
+}

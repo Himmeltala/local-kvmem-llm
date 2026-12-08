@@ -1,0 +1,21 @@
+# 大文件 / 模型（GitHub 单文件限制 100MB，且体积过大）
+models/
+downloads/
+*.gguf
+
+# 运行时大型二进制（CUDA DLL、推理 worker）
+kvmem/workers/
+kvmem/runtime/
+
+# 日志与敏感信息（含 API key，绝不上传）
+logs/
+*.log
+*.port
+
+# 系统杂项
+Thumbs.db
+desktop.ini
+
+# Python 缓存
+__pycache__/
+*.pyc

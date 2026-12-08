@@ -1,0 +1,319 @@
+{
+  "layout": "git-submodules-with-patches",
+  "llamacpp": {
+    "path": "backends/llamacpp",
+    "upstream": "https://github.com/ggml-org/llama.cpp.git",
+    "base_commit": "a946eb541a6d3051496bdcc451a0fa85772b8dfd",
+    "license_file": "backends/llamacpp/LICENSE",
+    "local_changes": "Ordered local patches over the pinned upstream; verify every patch and the complete prepared tree.",
+    "patched_tree": "d477a938ad104241d24f1fc4571a62224f2728dc",
+    "patches": [
+      {
+        "id": "kvmem",
+        "path": "backends/patches/llamacpp-kvmem.patch",
+        "sha256": "5708ea01227c04c65073ef222f9f9f1df8981c9e1f7f6f18cb56dcb038c45966",
+        "requires": [],
+        "after_tree": "0f5f02b750198245da75d9ab02e9339e82f07e0f"
+      },
+      {
+        "id": "pq2",
+        "path": "backends/patches/llamacpp-pq2.patch",
+        "sha256": "b53a5517274065a03c317c2c54a4d8ebacc946b0989cae188c60432627f5f05f",
+        "requires": [
+          "kvmem"
+        ],
+        "after_tree": "0baebc693762503b19f0901baec7f6b9dc1a1057",
+        "source": "Prism llama.cpp 9a9394a895b96003ca842a6041cb28ac49a108f7: isolated PQ2 format/CPU/CUDA support"
+      },
+      {
+        "id": "ptq1",
+        "path": "backends/patches/llamacpp-ptq1.patch",
+        "sha256": "0cf833adcfa53f5155438ca30ad0c6fb20a155d36e5e80d8772a339faaa0cf58",
+        "requires": [
+          "pq2"
+        ],
+        "after_tree": "127031198a2c5f9ea861b4fc4326f0c3bbf95080",
+        "source": "Prism llama.cpp 9a9394a895b96003ca842a6041cb28ac49a108f7: isolated PTQ1 format/CPU/CUDA support"
+      },
+      {
+        "id": "ptq1-performance",
+        "path": "backends/patches/llamacpp-ptq1-performance.patch",
+        "sha256": "4683259184596fafbcc4dc98a220001b56727c9606251216516c227c5e834adf",
+        "requires": [
+          "ptq1"
+        ],
+        "after_tree": "662472d4dbad5fae49008b0eba396313f8697b68",
+        "source": "Prism PR218 PTQ1 planar matvec with the PDL consumer sync fix; scoped to dense CUDA 2D calls, current upstream fusion API retained"
+      },
+      {
+        "path": "backends/patches/llamacpp-checkpoint-policy.patch",
+        "sha256": "48f7814ea2efce4ba1acbb0d2ea0b2fe3ea2e93fdd237faa49c24d0048abc281",
+        "after_tree": "cd7f6ae3f6d5d72c7835b2b47d1aa1f82190d853",
+        "id": "checkpoint-policy",
+        "requires": [
+          "ptq1-performance"
+        ]
+      },
+      {
+        "id": "gemma4-retrieval",
+        "path": "backends/patches/llamacpp-gemma4-retrieval.patch",
+        "sha256": "f0b5b0a6a4f7ad881fb57e507fe184726544b69f7fa07878674005c869990722",
+        "requires": [
+          "checkpoint-policy"
+        ],
+        "after_tree": "dacd4311874860c45cbb6ebf95161fbe61733149"
+      },
+      {
+        "id": "nariq",
+        "path": "backends/patches/llamacpp-nariq.patch",
+        "sha256": "a471759b2376bc8035e852e96a5774aeb936b75a8c82547f351410bf07edef5b",
+        "requires": [
+          "gemma4-retrieval"
+        ],
+        "after_tree": "9f5aa0cca3e61068d7d43d1cf8b9715b141354fd",
+        "source": "nari-labs/nari-llama.cpp b12431-nariv0 CPU/CUDA runtime and Qwen3.8 banded GGUF support"
+      },
+      {
+        "id": "mtp-logical-position",
+        "path": "backends/patches/llamacpp-mtp-logical-position.patch",
+        "sha256": "aace890bb2e8a42148ddad1aef23a0bb0991ae8565c00656e5d7bd7d331c6f96",
+        "requires": [
+          "nariq"
+        ],
+        "after_tree": "91052c898e8bdcc9ced956ebbe63b6ce4d442a7f",
+        "source": "Preserve KVMem logical rows for multimodal MTP with device-backed hidden states."
+      },
+      {
+        "id": "nariq-mtp-shared-output",
+        "path": "backends/patches/llamacpp-nariq-mtp-shared-output.patch",
+        "sha256": "5e71e37b918d90777d8fa97e314a58662b79f2e63c4f9d3c5ffa4ad3e96d6f95",
+        "requires": [
+          "mtp-logical-position"
+        ],
+        "after_tree": "d477a938ad104241d24f1fc4571a62224f2728dc",
+        "source": "Allow Qwen3.5/3.8 NariQ MTP blocks to share the banded trellis LM head and keep draft embeddings on the host input buffer path."
+      }
+    ]
+  },
+  "ninfer": {
+    "path": "backends/ninfer",
+    "upstream": "https://github.com/iamwavecut/ninfer-all.git",
+    "base_commit": "5fe3107796c050d5ab6e7c0e23f0a921958914e3",
+    "license_file": "backends/ninfer/LICENSE",
+    "local_changes": "Ordered local patches over the pinned upstream; verify every patch and the complete prepared tree.",
+    "patched_tree": "93c77a2b69f56e14cfbc8b53c65229f788e55218",
+    "patches": [
+      {
+        "id": "kvmem-2026-11-25",
+        "path": "backends/patches/ninfer-kvmem-2026-11-25.patch",
+        "sha256": "e8c1c9d2064926b3ef78dfa64459fa491f30cd3627b86c2b2ecc86f68d1890a3",
+        "requires": [],
+        "after_tree": "7f21eb21547ae764e191e17ab610ca02afe47902"
+      },
+      {
+        "id": "converter-2026-11-25",
+        "path": "backends/patches/ninfer-converter-2026-11-25.patch",
+        "sha256": "3f31a7c33500c743e7b401e7e3eb6cffc33bcd21eb384a6fa49e1da8e943b92b",
+        "requires": [
+          "kvmem-2026-11-25"
+        ],
+        "after_tree": "8f3b662aa4f2c337e995d2977f8b19fc877b2f98"
+      },
+      {
+        "id": "regressions-2026-11-25",
+        "path": "backends/patches/ninfer-regressions-2026-11-25.patch",
+        "sha256": "709b52f821ce0d96ae9511444c4507a21482276f84f55ddeab4aa9f0fb796253",
+        "requires": [
+          "converter-2026-11-25"
+        ],
+        "after_tree": "df5bf60ed695d86c7cec22b185a6173b6deaa358"
+      },
+      {
+        "id": "bounded-native-re-rope",
+        "path": "backends/patches/ninfer-bounded-native-re-rope.patch",
+        "sha256": "4e51f00eb51f6fcb8708d5f63e242e01dcd3b72a7c83423606ea872683afaffa",
+        "requires": [
+          "regressions-2026-11-25"
+        ],
+        "after_tree": "dcd7db68ecf4ca0038d464980f2498e2e522e4d3",
+        "source": "Bounded native re-RoPE in Legacy and Layerwise recall, ported to the 2026-11-25.3 backend."
+      },
+      {
+        "id": "generated-history",
+        "path": "backends/patches/ninfer-generated-history.patch",
+        "sha256": "c86dcdcd602227a42a37829d0ae6a4ec66129698b3efd404b30a5b276ec37b16",
+        "requires": [
+          "bounded-native-re-rope"
+        ],
+        "after_tree": "72b409bdda5a39466c5f519f7b994d5a8fc45432"
+      },
+      {
+        "id": "ninfer-kvmem-vision-overlay",
+        "path": "backends/patches/ninfer-kvmem-vision-overlay.patch",
+        "sha256": "20d1ceb7956590bc5ed0bb31e9e64414ea3bf52bd5dc1392b51e15f74685decc",
+        "requires": [
+          "generated-history"
+        ],
+        "after_tree": "b8fd493715e22be66b3f2072b05c3a6e3f39a73e"
+      },
+      {
+        "id": "ninfer-layerwise-output-budget",
+        "path": "backends/patches/ninfer-layerwise-output-budget.patch",
+        "sha256": "36652038d009321108e02a66c6e103f78b027a21e1da3e0c5174d54750895497",
+        "requires": [
+          "ninfer-kvmem-vision-overlay"
+        ],
+        "after_tree": "c56b0a27087e32ab26215110bd2732f95eb1f251"
+      },
+      {
+        "id": "ninfer-layerwise-rolling-gen",
+        "path": "backends/patches/ninfer-layerwise-rolling-gen.patch",
+        "sha256": "4497a572468ba29387c0bc13eb008cef74ab6ef9c95a1a557584edd90f9a1140",
+        "requires": [
+          "ninfer-layerwise-output-budget"
+        ],
+        "after_tree": "64d954cc8c7376be64a8ef7153a946c78c3e9994"
+      },
+      {
+        "id": "ninfer-workbuddy-agent-adapter",
+        "path": "backends/patches/ninfer-workbuddy-agent-adapter.patch",
+        "sha256": "93ed1a0a744df5e7b5c7d9a76ccf1f1ab616c8e66a2510d8d34a9bd2912206d4",
+        "requires": [
+          "ninfer-layerwise-rolling-gen"
+        ],
+        "after_tree": "5f6560ff0629cd92ee9da9997b03a08d820248a7"
+      },
+      {
+        "id": "ninfer-layerwise-auto-budget",
+        "path": "backends/patches/ninfer-layerwise-auto-budget.patch",
+        "sha256": "373bda718a604dcc6ac2ea306efdac5cab0f0595ce2d59091edea91406f72651",
+        "requires": [
+          "ninfer-workbuddy-agent-adapter"
+        ],
+        "after_tree": "82ecebce3685c3556c6f26417548c5818a73b1f8"
+      },
+      {
+        "id": "ninfer-layerwise-budget-graph",
+        "path": "backends/patches/ninfer-layerwise-budget-graph.patch",
+        "sha256": "806c46756226c8bc1c60e8f3d301b2b15260595d6fac062dfa43e6e09d081df0",
+        "requires": [
+          "ninfer-layerwise-auto-budget"
+        ],
+        "after_tree": "c00e51ea0c54f2e8fcaf8dd21cf828edd134910a"
+      },
+      {
+        "id": "ninfer-layerwise-auto-staging",
+        "path": "backends/patches/ninfer-layerwise-auto-staging.patch",
+        "sha256": "9d92a104f3d6649bb2d7facc72090019327bc48c6c3577863d57efc8c94fbada",
+        "requires": [
+          "ninfer-layerwise-budget-graph"
+        ],
+        "after_tree": "7a63c2fe8042b3003b714c271e253f31e169be62"
+      },
+      {
+        "id": "ninfer-host-kv-capacity-warning",
+        "path": "backends/patches/ninfer-host-kv-capacity-warning.patch",
+        "sha256": "a95a2a2eb7fcfeccb21938a2747b0342da3c0967165574f87c7fa1a25bcc59b2",
+        "requires": [
+          "ninfer-layerwise-auto-staging"
+        ],
+        "after_tree": "4bdab11217bcd67dec26cfac903676107a9fa11c"
+      },
+      {
+        "id": "ninfer-layerwise-pressure-tail-thinking",
+        "path": "backends/patches/ninfer-layerwise-pressure-tail-thinking.patch",
+        "sha256": "fabc333173121baccf4f1172dcbf8d10f93b4a52fba606a93c66aae472acd174",
+        "requires": [
+          "ninfer-host-kv-capacity-warning"
+        ],
+        "after_tree": "fe289faa99ec92c37e82dab9c612079fc33bfbe5"
+      },
+      {
+        "id": "ninfer-unified-auto-keep",
+        "path": "backends/patches/ninfer-unified-auto-keep.patch",
+        "sha256": "7d7460c4d16b77a750379e278828cf065f937a3946ec3fbfd8fec08b11c5e6fa",
+        "requires": [
+          "ninfer-host-kv-capacity-warning"
+        ],
+        "after_tree": "f7e713042944fe83532d4a3f8b444ff69a87b74c",
+        "source": "Unified symmetric auto sink/recent keep-band formula (0/auto/omitted, >= 1 block each) and /props + KVMEM_KEEP reporting."
+      },
+      {
+        "id": "ninfer-generated-history-multimodal",
+        "path": "backends/patches/ninfer-generated-history-multimodal.patch",
+        "sha256": "ee342a608d204bd3a38fed90a2aba87419079cc29ee26710d86e70843a272658",
+        "requires": [
+          "ninfer-unified-auto-keep"
+        ],
+        "after_tree": "a69be17ee190c258bf63bee3f857506216ed5b60"
+      },
+      {
+        "id": "ninfer-startup-stats",
+        "path": "backends/patches/ninfer-startup-stats.patch",
+        "sha256": "c3c9f6b5ae10d5cb36cb8144b668e5f6f2a1056fb179accce58c8562e24513a3",
+        "requires": [
+          "ninfer-generated-history-multimodal"
+        ],
+        "after_tree": "93c77a2b69f56e14cfbc8b53c65229f788e55218"
+      }
+    ]
+  },
+  "polystrata": {
+    "path": "backends/polystrata",
+    "upstream": "https://github.com/simplexai-labs/PolyStrata.git",
+    "base_commit": "df2c3ff3002cd8af4c914c7fe4ee21379a5210d3",
+    "license_file": "backends/polystrata/LICENSE",
+    "local_changes": "Rebased onto PolyStrata v0.2.20-poly.10 (df2c3ff3) with KVMem native memory integration for Qwen35MoE, Qwen4-35B-A3B (qwen4exp), Gemma 4, and Inkling 2 Mini (FP16/FP8/Q8_0 KV, QSA indexer pool & PLE state checkpointing, unified symmetric auto keep bands, Tier-2 attend_batch logical page_starts prefill, Terminal frontend with multimodal GeneratedHistory and live prefill progress, monitor and chat contracts, and multi-session batching).",
+    "patched_tree": "bff28457511ea759b632bda2af8d4a8abc51de71",
+    "patches": [
+      {
+        "id": "kvmem",
+        "path": "backends/patches/polystrata-v0220-poly10-kvmem-engine.patch",
+        "sha256": "e016308eabed4507ca48f28408cfc6fa6fa62284b0738bf49514dd5176c9ab6f",
+        "requires": [],
+        "after_tree": "7aeddf5db5ab7156b745cec352cf683d90f9b5f4",
+        "source": "KVMem engine integration rebased onto PolyStrata v0.2.20-poly.10 (df2c3ff3), preserving Qwen35MoE, Gemma 4, Inkling 2 Mini (FP16/FP8/Q8_0, Tier-2 attend_batch, dSpark graph replay), elastic experts, in-place D2D compaction, and live prefill progress."
+      },
+      {
+        "id": "kvmem-frontend",
+        "path": "backends/patches/polystrata-v0220-poly10-kvmem-frontend.patch",
+        "sha256": "68a49b32a5ae3ab35898e6d44f184beb49cca8aeb5f10db149a46ea30029f101",
+        "requires": [
+          "kvmem"
+        ],
+        "after_tree": "84a8a852761e0cfbe2c97ed06dbccc35deaa2c99",
+        "source": "KVMem Terminal frontend, monitor, live prefill progress, unified auto keep /props, multimodal GeneratedHistory, binary token IPC compatibility, and Windows non-elevated CreatePipe fix."
+      },
+      {
+        "id": "polystrata-qwen4-kvmem",
+        "path": "backends/patches/polystrata-qwen4-kvmem.patch",
+        "sha256": "f203e92b3fd2ec5f6ca79082e1a23185996d9534b7c0ad136fe02b13a4f3926a",
+        "requires": [
+          "kvmem-frontend"
+        ],
+        "after_tree": "f554d16cc626436f1e87af00aa8cf18b85c74ca8",
+        "source": "Native KVMem support for Qwen4-35B-A3B (qwen4exp): F16/Q8_0 KV, QSA indexer idx_pool/idx_raw_ring compaction and restore, GDN+PLE state checkpointing, embedded MTP (blk.40), multi-session attn_rows, launch capabilities, and mutual-exclusion guards with --basinkv / --dflash2."
+      },
+      {
+        "id": "polystrata-kvmem-thinking-pressure",
+        "path": "backends/patches/polystrata-kvmem-thinking-pressure.patch",
+        "sha256": "a0dd93f87d39e6366badd503268ff3b17265243d8818b83c4501ec26a3d6c4d9",
+        "requires": [
+          "polystrata-qwen4-kvmem"
+        ],
+        "after_tree": "7fe37705386c235b58ec28c61cab502f81cea285",
+        "source": "Index <...> special tokens across full GGUF vocabularies in gguf_reader.hpp, enable KVMem attention sampling inside <think> (--[no-]kvmem-sample-thinking, default on), protect active user query and trailing gen/tail blocks during decode pressure eviction, align ChatML default EOS with <|endoftext|> for zero-re-prefill #1053 reasoning_close_retry, and detect --kvmem-mtp/INFO mtp=1 in Service.has_mtp without forcing greedy sampling on PolyStrata KVMem."
+      },
+      {
+        "id": "polystrata-vision-overlay",
+        "path": "backends/patches/polystrata-vision-overlay.patch",
+        "sha256": "06c1b049526424726ea7d30e6ec161c48de5eeb0553b0f923497880ec26beecc",
+        "requires": [
+          "polystrata-kvmem-thinking-pressure"
+        ],
+        "after_tree": "bff28457511ea759b632bda2af8d4a8abc51de71",
+        "source": "Unlock GPU elastic (on-demand) vision on CUDA strata-poly (restricting the stale non-elastic guard to HIP), guard PolyStrata tight-VRAM headroom with 16 MiB floor-rounding tolerance and clean CPU fallback + expert restore, add a 200 ms WDDM settle delay before expert refill on idle unload, report vision_residency/vision_elastic in /props, and add PolyElasticVision unit tests."
+      }
+    ]
+  }
+}

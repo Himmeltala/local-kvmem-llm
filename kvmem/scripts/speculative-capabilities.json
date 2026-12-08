@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "llamacpp": {
+    "none": {
+      "max_draft_tokens": 0
+    },
+    "mtp": {
+      "max_draft_tokens": 5,
+      "adaptive": false,
+      "ngram": false,
+      "max_concurrency": 8,
+      "max_devices": 8,
+      "draft_asset": "optional_gguf"
+    },
+    "dflash2": {
+      "max_draft_tokens": 5,
+      "adaptive": false,
+      "ngram": false,
+      "max_concurrency": 8,
+      "max_devices": 1,
+      "draft_asset": "required_gguf"
+    }
+  },
+  "ninfer": {
+    "none": {
+      "max_draft_tokens": 0
+    },
+    "mtp": {
+      "max_draft_tokens": 15,
+      "adaptive": true,
+      "ngram": true,
+      "max_concurrency": 8,
+      "max_devices": 8,
+      "draft_asset": "embedded"
+    },
+    "dflash2": {
+      "max_draft_tokens": 15,
+      "adaptive": false,
+      "ngram": true,
+      "max_concurrency": 8,
+      "max_devices": 8,
+      "draft_asset": "embedded"
+    }
+  },
+  "polystrata": {
+    "none": {
+      "max_draft_tokens": 0
+    },
+    "mtp": {
+      "max_draft_tokens": 3,
+      "adaptive": true,
+      "ngram": false,
+      "max_concurrency": 8,
+      "max_devices": 1,
+      "draft_asset": "optional_gguf",
+      "batch_drafts": false,
+      "solo_drafts": true,
+      "adaptive_kind": "native_cost"
+    },
+    "guess": {
+      "max_draft_tokens": 3,
+      "adaptive": true,
+      "ngram": false,
+      "max_concurrency": 8,
+      "max_devices": 1,
+      "draft_asset": "required_gguf",
+      "batch_drafts": false,
+      "solo_drafts": true,
+      "adaptive_kind": "native_cost",
+      "history": "shared-target",
+      "model_architectures": [
+        "gemma4"
+      ]
+    }
+  },
+  "radiance": {
+    "none": {
+      "max_draft_tokens": 0
+    },
+    "mtp": {
+      "max_draft_tokens": 7,
+      "adaptive": true,
+      "ngram": false,
+      "max_concurrency": 8,
+      "max_devices": 2,
+      "draft_asset": "embedded",
+      "adaptive_kind": "native_cost"
+    },
+    "dflash2": {
+      "max_draft_tokens": 7,
+      "adaptive": false,
+      "ngram": false,
+      "max_concurrency": 8,
+      "max_devices": 2,
+      "draft_asset": "embedded",
+      "fixed_trained_block": true
+    }
+  }
+}
