@@ -31,7 +31,7 @@ D:\\LocalLLM
 
 ## 常用启动参数
 
-默认：`-Budget 65536 -Reserve 8192 -Context 262144 -HostMiB 6144 -KvType q8_0 -Sessions 4 -Effort medium -Port 18200`
+默认：`-Budget 98304 -Reserve 8192 -Context 262144 -HostMiB 4096 -KvType q8_0 -Sessions 1 -Effort medium -Port 18200`
 
 | 参数 | 含义 |
 |---|---|
