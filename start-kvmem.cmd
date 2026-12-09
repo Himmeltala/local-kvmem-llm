@@ -1,6 +1,6 @@
 @echo off
 setlocal
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\kvmem-start.ps1" %*
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\kvmem-start.ps1" -Bind lan %*
 call :hold %errorlevel%
 exit /b %errorlevel%
 
