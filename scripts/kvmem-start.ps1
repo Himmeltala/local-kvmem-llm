@@ -142,7 +142,7 @@ if (-not $ready) {
     Get-Content -LiteralPath $log -Tail 20 -ErrorAction SilentlyContinue
     exit 1
 }
-$info = (Invoke-WebRequest -Uri $healthUrl -UseBasicParsing -TimeoutSec 5).Content | ConvertFrom-Json
+$info = (Invoke-WebRequest -Uri $healthUrl -UseBasicParsing -TimeoutSec 5 -Headers $hdr).Content | ConvertFrom-Json
 $mid = $info.data[0].id
 $nctx = $info.data[0].context_length
 Write-Host "Ready: $healthUrl  model=$mid  n_ctx=$nctx"
