@@ -65,7 +65,14 @@ try {
         Write-Host "Already running on port $Port  ->  http://127.0.0.1:$Port/v1"
         return
     }
-} catch { }
+} catch {
+    $resp = $_.Exception.Response
+    if ($resp -and [int]$resp.StatusCode -eq 401) {
+        Write-Warning "Port $Port is already in use by a KVMem instance using a DIFFERENT API key."
+        Write-Warning "Stop it first (stop-kvmem.cmd or the console page), or pass the matching key via -ApiKey."
+        return
+    }
+}
 $gpu = (& nvidia-smi --query-gpu=uuid --format=csv,noheader 2>$null | Select-Object -First 1)
 if (-not $gpu) { throw "nvidia-smi not found; this KVMem package is the NVIDIA build" }
 $gpu = $gpu.Trim()
