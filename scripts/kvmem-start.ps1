@@ -7,7 +7,7 @@ param(
     [int]$Budget = 98304,
     [int]$Reserve = 8192,
     [int]$Context = 262144,
-    [int]$HostMiB = 4096,
+    [int]$HostMiB = 6144,
     [ValidateSet('f16','q8_0','int8','int8k','fp8')][string]$KvType = 'q8_0',
     [int]$MaxTokens = 1024,
     [int]$Sessions = 1,
